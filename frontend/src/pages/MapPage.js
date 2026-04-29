@@ -9,7 +9,7 @@ import {
 import { useEffect, useState, useCallback } from "react";
 import API from "../services/api";
 import L from "leaflet";
-import { useNavigate } from "react-router-dom";
+
 import AddRequirementModal from "../components/AddRequirementModal";
 import Navbar from "../components/Navbar";
 import CategoryBadge from "../components/CategoryBadge";
@@ -37,7 +37,6 @@ function AddPin({ onMapClick }) {
 }
 
 export default function MapPage() {
-  const navigate = useNavigate();
   const [markers, setMarkers] = useState([]);
   const [pos, setPos] = useState(null);
   const [selectedPos, setSelectedPos] = useState(null);
@@ -56,29 +55,32 @@ export default function MapPage() {
     iconSize: [36, 36],
   });
 
-  const loadPins = useCallback(async (lat, lng) => {
-    try {
-      const res = await API.get(
-        `/requirements/nearby?latitude=${lat}&longitude=${lng}`,
-      );
-      const pins = res.data || [];
-      setMarkers(pins);
+  const loadPins = useCallback(
+    async (lat, lng) => {
+      try {
+        const res = await API.get(
+          `/requirements/nearby?latitude=${lat}&longitude=${lng}`,
+        );
+        const pins = res.data || [];
+        setMarkers(pins);
 
-      // Pre-populate votedIds from the voters arrays returned by the API
-      const alreadyVoted = new Set(
-        pins
-          .filter((p) =>
-            p.voters?.some(
-              (v) => (v._id || v).toString() === currentUser._id?.toString(),
-            ),
-          )
-          .map((p) => p._id),
-      );
-      setVotedIds(alreadyVoted);
-    } catch (e) {
-      console.error(e);
-    }
-  }, [currentUser._id]); // eslint-disable-line react-hooks/exhaustive-deps
+        // Pre-populate votedIds from the voters arrays returned by the API
+        const alreadyVoted = new Set(
+          pins
+            .filter((p) =>
+              p.voters?.some(
+                (v) => (v._id || v).toString() === currentUser._id?.toString(),
+              ),
+            )
+            .map((p) => p._id),
+        );
+        setVotedIds(alreadyVoted);
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [currentUser._id],
+  ); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
